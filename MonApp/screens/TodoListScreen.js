@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { 
     View, 
     Text, 
@@ -6,37 +6,35 @@ import {
     TouchableOpacity, 
     StyleSheet 
 } from "react-native";
+import { useSelector, useDispatch } from "react-redux"; // IMPORT REDUX
+import { addTodo } from "../store/todosSlice";
 
 export default function TodoListScreen({ navigation }) {
-    const [todos, setTodos] = useState([]);
-    const [loading, setLoading] = useState(true);
+    // Récupérer les todos depuis Redux
+    const todos = useSelector((state) => state.todos);
+    const dispatch = useDispatch();
 
+    // Ajouter des tâches initiales au chargement
     useEffect(() => {
-        console.log("Chargement des tâches...");
-        
-        setTimeout(() => {
-            setTodos([
-                { id: 1, title: "Faire les courses" },
-                { id: 2, title: "Sortir le chien" },
-                { id: 3, title: "Coder une app RN" },
-                { id: 4, title: "Réviser React Native" },
-                { id: 5, title: "Faire le TP 5" },
-            ]);
-            setLoading(false);
-        }, 1000);
-    }, []); // [] = exécute une seule fois au montage
+        dispatch(addTodo({ id: 1, title: "Faire les courses" }));
+        dispatch(addTodo({ id: 2, title: "Sortir le chien" }));
+        dispatch(addTodo({ id: 3, title: "Coder une app RN" }));
+        dispatch(addTodo({ id: 4, title: "Apprendre Redux" }));
+        dispatch(addTodo({ id: 5, title: "Terminer le TP 6" }));
+    }, [dispatch]);
 
-    if (loading) {
+    if (todos.length === 0) {
         return (
             <View style={styles.loadingContainer}>
-                <Text style={styles.loadingText}>Chargement...</Text>
+                <Text style={styles.loadingText}>Chargement des tâches...</Text>
             </View>
         );
     }
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Mes tâches TP 5</Text>
+            <Text style={styles.title}>Mes tâches (Redux)</Text>
+            <Text style={styles.subtitle}>Total: {todos.length} tâche(s)</Text>
             
             <FlatList 
                 data={todos}
@@ -51,7 +49,8 @@ export default function TodoListScreen({ navigation }) {
                             })
                         }
                     >
-                        <Text style={styles.todoText}>{item.title}</Text>
+                        <Text style={styles.todoText}>✓ {item.title}</Text>
+                        <Text style={styles.todoId}>ID: {item.id}</Text>
                     </TouchableOpacity>
                 )}
             />
@@ -71,23 +70,35 @@ const styles = StyleSheet.create({
         alignItems: "center"
     },
     loadingText: {
-        fontSize: 20
+        fontSize: 20,
+        color: '#666'
     },
     title: {
         fontSize: 24,
         fontWeight: "bold",
-        marginBottom: 20,
+        marginBottom: 10,
         color: '#333'
     },
+    subtitle: {
+        fontSize: 16,
+        color: '#666',
+        marginBottom: 20
+    },
     todoItem: {
-        backgroundColor: '#f8f8f8',
+        backgroundColor: '#f8f9fa',
         padding: 15,
         marginBottom: 10,
         borderRadius: 8,
-        borderWidth: 1,
-        borderColor: '#e0e0e0'
+        borderLeftWidth: 4,
+        borderLeftColor: '#007AFF'
     },
     todoText: {
-        fontSize: 18
+        fontSize: 18,
+        fontWeight: '500'
+    },
+    todoId: {
+        fontSize: 12,
+        color: '#999',
+        marginTop: 5
     }
 });
